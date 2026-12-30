@@ -1,0 +1,17 @@
+BİLGİSAYARDA DENE (Node.js 18+ gerekli)
+  npm install
+  npm start
+  Tarayıcıda http://localhost:8000 aç. İki sekme açıp aynı odaya katılarak çevrim içi oyunu dene.
+
+HERKESE AÇIK YAYINLA (Render.com)
+  1) github.com'da yeni bir depo aç, bu klasörün İÇİNDEKİ her şeyi yükle (assets klasörü dahil; node_modules hariç).
+     Web'den yüklerken tek seferde en çok 100 dosya, dosya başı 25 MB.
+  2) render.com > New > Web Service > depoyu seç.
+  3) Build Command: npm install     Start Command: npm start     Plan: Free
+  4) Verilen https://....onrender.com adresini arkadaşlarına gönder.
+  Ücretsiz planda sunucu boşta kalınca uyur; ilk açılış yavaş olabilir.
+
+NOT: Bazı araç modelleri CC BY-NC lisanslı: oyundan para kazanma (reklam, satış). Atıflar CREDITS.txt dosyalarında.
+
+YENİ ARAÇ EKLEME
+  GLB dosyasını assets/cars/ içine koy, catalog.json kaydını düzenle, python3 cars.py çalıştır.
