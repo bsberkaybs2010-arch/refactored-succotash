@@ -80,11 +80,10 @@ setInterval(()=>{if(online&&me&&run)send({t:"s",s:{x:+me.x.toFixed(2),y:+(CITY?m
 const finish0=finish;finish=()=>{if(!online)return finish0();over=true;send({t:"result",time:clock});const m=$("menu");page(tl("Yarış bitti","Race finished"));m.insertAdjacentHTML("beforeend",'<ol id="results"></ol>');show($("results"));btn(tl("Serbest sürüşe dön","Back to free drive"),()=>{S.mode="free";start()},true);btn(tl("Ana menü","Main menu"),main)};
 const pause0=pauseMenu;pauseMenu=()=>{pause0();if(online&&(!S.map||S.map=="track"))btn(tl("Odadaki herkesle yarış başlat (2 tur)","Start a race for the room (2 laps)"),()=>send({t:"race"}))};
 const main0=main;main=()=>{leave();world(false);main0();const m=$("menu");
- head(tl("Harita","Map"));for(const[v,l]of[["track",tl("Pist","Track")],["city",tl("Şehir (yalnız serbest sürüş)","City (free drive only)")],["endless",tl("Sonsuz yol","Endless road")]])btn(l,async()=>{S.map=v;save();if(v=="endless")S.mode="free";if(v=="city"){S.mode="free";page(tl("Şehir yükleniyor…","Loading city…"));try{await loadCity()}catch(e){S.map="track"}}main()},(S.map||"track")==v);
- head(tl("Çevrim içi oyna","Play online"));const n=document.createElement("input"),r=document.createElement("input"),note=document.createElement("p");
+ S.map="track"; head(tl("Çevrim içi oyna","Play online"));const n=document.createElement("input"),r=document.createElement("input"),note=document.createElement("p");
  n.placeholder=tl("Takma adın","Nickname");n.maxLength=16;n.value=S.nick||"";r.placeholder=tl("Oda adı","Room name");r.maxLength=24;r.value="herkes";m.append(n,r);
  btn(tl("Odaya katıl","Join room"),()=>{S.nick=n.value.trim()||tl("Sürücü","Driver");save();join(S.nick,r.value.trim()||"herkes",note)},true);m.append(note);
- m.insertAdjacentHTML("beforeend","<p><small>City model: City map(not a scan), Pasha, CC BY 4.0</small></p>")};
+};
 // Şehir grafikleri: prosedürel gürültü, normal, pürüzlülük ve ortam gölgelemesi (AO)
 function pave(root){const land=[],water=[],v=[new T.Vector3(),new T.Vector3(),new T.Vector3()],box=new T.Box3().setFromObject(root);
  // zemin üçgenlerini modelden ayır
