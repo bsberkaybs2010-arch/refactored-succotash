@@ -16,7 +16,7 @@ async function loadCity(){if(city)return;
     item={a:e[0],b:e[1],lo:Math.min(v[0].y,v[1].y,v[2].y),hi:Math.max(v[0].y,v[1].y,v[2].y)}}
    const xs=v.map(q=>q.x),zs=v.map(q=>q.z);
    for(let x=Math.floor(Math.min(...xs)/CELL);x<=Math.floor(Math.max(...xs)/CELL);x++)for(let z=Math.floor(Math.min(...zs)/CELL);z<=Math.floor(Math.max(...zs)/CELL);z++)cell(x+","+z)[floor?"f":"w"].push(item)}});
- city=root;city.visible=false;scene.add(city);findSpawn()}
+ city=new T.Group();city.add(root);pave(root);city.visible=false;scene.add(city);findSpawn()}
 function floorAt(x,z,y){let best=null;for(const[a,b,c]of(grid.get(key(x,z))||{f:[]}).f){
  const d=(b.z-c.z)*(a.x-c.x)+(c.x-b.x)*(a.z-c.z);if(Math.abs(d)<1e-6)continue;
  const u=((b.z-c.z)*(x-c.x)+(c.x-b.x)*(z-c.z))/d,v=((c.z-a.z)*(x-c.x)+(a.x-c.x)*(z-c.z))/d,w=1-u-v;if(u<-.001||v<-.001||w<-.001)continue;
@@ -85,3 +85,36 @@ const main0=main;main=()=>{leave();world(false);main0();const m=$("menu");
  n.placeholder=tl("Takma adın","Nickname");n.maxLength=16;n.value=S.nick||"";r.placeholder=tl("Oda adı","Room name");r.maxLength=24;r.value="herkes";m.append(n,r);
  btn(tl("Odaya katıl","Join room"),()=>{S.nick=n.value.trim()||tl("Sürücü","Driver");save();join(S.nick,r.value.trim()||"herkes",note)},true);m.append(note);
  m.insertAdjacentHTML("beforeend","<p><small>City model: City map(not a scan), Pasha, CC BY 4.0</small></p>")};
+// Şehir grafikleri: prosedürel gürültü, normal, pürüzlülük ve ortam gölgelemesi (AO)
+function pave(root){const land=[],water=[],v=[new T.Vector3(),new T.Vector3(),new T.Vector3()],box=new T.Box3().setFromObject(root);
+ // zemin üçgenlerini modelden ayır
+ root.traverse(n=>{if(!n.isMesh)return;const g=n.geometry.index?n.geometry.toNonIndexed():n.geometry,p=g.attributes.position,keep=[];
+  for(let i=0;i<p.count;i+=3){v.forEach((q,j)=>q.fromBufferAttribute(p,i+j).applyMatrix4(n.matrixWorld));const ys=v.map(q=>q.y),lo=Math.min(...ys),hi=Math.max(...ys),
+    flat=Math.abs(new T.Triangle(...v).getNormal(new T.Vector3()).y)>.8;
+   if(flat&&hi<.7){const list=hi<-2?water:land;v.forEach(q=>list.push(q.x,q.y,q.z))}else keep.push(i,i+1,i+2)}
+  const out=new T.BufferGeometry();for(const[k,a]of Object.entries(g.attributes)){const d=[];for(const i of keep)for(let j=0;j<a.itemSize;j++)d.push([a.getX(i),a.getY(i),a.getZ(i),a.itemSize>3?a.getW(i):0][j]);out.setAttribute(k,new T.Float32BufferAttribute(d,a.itemSize))}
+  n.geometry=out;dress(n.material)});
+ const W=box.max.x-box.min.x,D=box.max.z-box.min.z,PX=2048,k=PX/Math.max(W,D),X=x=>(x-box.min.x)*k,Z=z=>(z-box.min.z)*k;
+ // bina diplerine kaldırım ve temas gölgesi çiz
+ const walls_=[...new Set([...grid.values()].flatMap(c=>c.w))].filter(w=>w.hi>2&&w.lo<1.5);
+ const paint=(base,layers)=>{const c=document.createElement("canvas");c.width=c.height=PX;const x=c.getContext("2d");x.fillStyle=base;x.fillRect(0,0,PX,PX);x.lineCap="round";
+  for(const[col,m]of layers){x.strokeStyle=col;x.lineWidth=m*k;x.beginPath();for(const w of walls_){x.moveTo(X(w.a.x),Z(w.a.z));x.lineTo(X(w.b.x),Z(w.b.z))}x.stroke()}
+  const t=new T.CanvasTexture(c);t.flipY=false;t.anisotropy=8;return t};
+ const color=paint("#101114",[["#2a2825",9],["#3d3933",7.4],["#46423b",5]]),ao=paint("#fff",[["#d8d8d8",6],["#aaa",3],["#6c6c6c",1.2]]);
+ const surface=(list,mat,tile,y)=>{const g=new T.BufferGeometry(),uv=[],uv2=[];for(let i=0;i<list.length;i+=3){uv.push(list[i]/tile,list[i+2]/tile);uv2.push(X(list[i])/PX,Z(list[i+2])/PX)}
+  g.setAttribute("position",new T.Float32BufferAttribute(list,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setAttribute("uv2",new T.Float32BufferAttribute(uv2,2));g.computeVertexNormals();
+  const m=new T.Mesh(g,mat);m.position.y=y;m.receiveShadow=true;city.add(m)};
+ const grain=pixels((u,w)=>{const a=.72+.5*fbm(u,w)*.6+.25*vn(u,w,128);return[a,a,a]},1,1),
+  rough=pixels((u,w)=>{const a=cl(.55+fbm(u,w)*.55,.6,1);return[a,a,a]},1,1),nm=bumps(.55,1);
+ for(const t of[grain,rough,nm]){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8}
+ const road=new T.MeshStandardMaterial({map:grain,normalMap:nm,roughnessMap:rough,roughness:1,metalness:0,aoMap:ao,aoMapIntensity:1,envMapIntensity:.2,side:T.DoubleSide});
+ road.onBeforeCompile=sh=>{sh.uniforms.cityColor={value:color};sh.fragmentShader="uniform sampler2D cityColor;\n"+sh.fragmentShader.replace("#include <map_fragment>",
+  "#include <map_fragment>\n diffuseColor.rgb*=texture2D(cityColor,vUv2).rgb*(.4+.6*texture2D(aoMap,vUv2).r)*(.85+.3*texture2D(map,vUv*.07).r);")};
+ surface(land,road,6,.01);
+ surface(water,new T.MeshStandardMaterial({color:0x1d3a44,roughness:.12,metalness:.3,normalMap:nm,side:T.DoubleSide}),18,0)}
+const dressed=new Set();let wallNormal=null;
+function dress(m){if(dressed.has(m))return;dressed.add(m);if(!wallNormal){wallNormal=bumps(.12,1);wallNormal.wrapS=wallNormal.wrapT=T.RepeatWrapping}
+ m.roughness=.85;m.metalness=0;m.envMapIntensity=.3;if(m.map){m.map.anisotropy=8;if(!m.normalMap)m.normalMap=wallNormal}
+ // duvar diplerinde AO ve gürültülü yüzey tonu
+ m.onBeforeCompile=sh=>{sh.vertexShader="varying vec3 wp;\n"+sh.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\n wp=(modelMatrix*vec4(transformed,1.)).xyz;");
+  sh.fragmentShader="varying vec3 wp;\n"+sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n float gr=fract(sin(dot(floor(wp*7.),vec3(12.9,78.2,37.7)))*43758.5);diffuseColor.rgb*=mix(.45,1.,smoothstep(0.,5.,wp.y))*(.93+.14*gr);")};m.needsUpdate=true}

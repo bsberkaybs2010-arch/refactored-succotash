@@ -5,7 +5,7 @@
   "author": "4d_Bob",
   "license": "CC-BY-4.0",
   "category": "sport",
-  "yaw": 0,
+  "yaw": 180,
   "changes": "textures resized to 512px, mesh simplified",
   "verified": true,
   "file": true,
