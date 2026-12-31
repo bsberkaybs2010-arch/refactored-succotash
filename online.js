@@ -60,7 +60,7 @@ async function makeRemote(o,s){o.busy=true;let type=s.car|0;
  if(o.gone){scene.remove(c.g);return}Object.assign(c,{x:s.x,z:s.z,y:s.y,h:s.h});o.c=c}
 function drop(id){const o=others.get(id);if(!o)return;o.gone=true;o.c&&scene.remove(o.c.g);others.delete(id)}
 function leave(){online=false;const w=ws;ws=null;w&&w.close();[...others.keys()].forEach(drop);if(keep){Object.assign(S,keep);keep=null;save()}}
-function join(name,room,note){note.textContent=tl("Bağlanıyor…","Connecting…");leave();
+function join(name,room,note){note.textContent=tl("Bağlanıyor…","Connecting…");roomName=room;leave();
  const w=ws=new WebSocket(/onrender\.com$|^localhost$/.test(location.hostname)?(location.protocol=="https:"?"wss://":"ws://")+location.host:"wss://refactored-succotash-cd3f.onrender.com");
  w.onopen=()=>send({t:"join",name,room});
  w.onerror=()=>note.textContent=tl("Sunucuya bağlanılamadı. Oyunu server.js üzerinden aç.","Could not reach the server.");
@@ -73,14 +73,14 @@ function join(name,room,note){note.textContent=tl("Bağlanıyor…","Connecting�
   else if(m.t=="race"){results=[];S.mode="circuit";S.laps=m.laps;start();const k=m.order.indexOf(myId);place(me,N-2-Math.floor(k/2)*3,k%2?4:-4);me.dist=-2-Math.floor(k/2)*3}
   else if(m.t=="result"){results.push(m);const el=$("results");el&&show(el)}}}
 const show=el=>{el.textContent="";results.forEach(r=>{const li=document.createElement("li");li.textContent=`${r.name}  ${fmt(r.time)}`;el.append(li)})};
-setInterval(()=>{if(online&&me&&run)send({t:"s",s:{x:+me.x.toFixed(2),y:+(CITY?me.y:0).toFixed(2),z:+me.z.toFixed(2),h:+me.h.toFixed(3),car:S.car,ext:S.car>3?S.ext:"",col:S.col,map:CITY?"city":"track"}})},66);
+setInterval(()=>{if(online&&me&&run)send({t:"s",s:{x:+me.x.toFixed(2),y:+(CITY?me.y:0).toFixed(2),z:+me.z.toFixed(2),h:+me.h.toFixed(3),car:S.car,ext:S.car>3?S.ext:"",col:S.col,map:mapNow()}})},66);
 (function smooth(){requestAnimationFrame(smooth);for(const o of others.values()){const c=o.c,s=o.s;if(!c)continue;
- c.g.visible=run&&(s.map=="city")==CITY;const k=Math.hypot(s.x-c.x,s.z-c.z)>25?1:.2,dh=Math.atan2(Math.sin(s.h-c.h),Math.cos(s.h-c.h));
+ c.g.visible=run&&s.map==mapNow();const k=Math.hypot(s.x-c.x,s.z-c.z)>25?1:.2,dh=Math.atan2(Math.sin(s.h-c.h),Math.cos(s.h-c.h));
  c.vx=(s.x-c.x)*3;c.vz=(s.z-c.z)*3;c.x+=(s.x-c.x)*k;c.z+=(s.z-c.z)*k;c.y=s.y;c.h+=dh*k;c.g.position.set(c.x,s.y,c.z);c.g.rotation.y=c.h}})();
 const finish0=finish;finish=()=>{if(!online)return finish0();over=true;send({t:"result",time:clock});const m=$("menu");page(tl("Yarış bitti","Race finished"));m.insertAdjacentHTML("beforeend",'<ol id="results"></ol>');show($("results"));btn(tl("Serbest sürüşe dön","Back to free drive"),()=>{S.mode="free";start()},true);btn(tl("Ana menü","Main menu"),main)};
-const pause0=pauseMenu;pauseMenu=()=>{pause0();if(online&&S.map!="city")btn(tl("Odadaki herkesle yarış başlat (2 tur)","Start a race for the room (2 laps)"),()=>send({t:"race"}))};
+const pause0=pauseMenu;pauseMenu=()=>{pause0();if(online&&(!S.map||S.map=="track"))btn(tl("Odadaki herkesle yarış başlat (2 tur)","Start a race for the room (2 laps)"),()=>send({t:"race"}))};
 const main0=main;main=()=>{leave();world(false);main0();const m=$("menu");
- head(tl("Harita","Map"));for(const[v,l]of[["track",tl("Pist","Track")],["city",tl("Şehir (yalnız serbest sürüş)","City (free drive only)")]])btn(l,async()=>{S.map=v;save();if(v=="city"){S.mode="free";page(tl("Şehir yükleniyor…","Loading city…"));try{await loadCity()}catch(e){S.map="track"}}main()},(S.map||"track")==v);
+ head(tl("Harita","Map"));for(const[v,l]of[["track",tl("Pist","Track")],["city",tl("Şehir (yalnız serbest sürüş)","City (free drive only)")],["endless",tl("Sonsuz yol","Endless road")]])btn(l,async()=>{S.map=v;save();if(v=="endless")S.mode="free";if(v=="city"){S.mode="free";page(tl("Şehir yükleniyor…","Loading city…"));try{await loadCity()}catch(e){S.map="track"}}main()},(S.map||"track")==v);
  head(tl("Çevrim içi oyna","Play online"));const n=document.createElement("input"),r=document.createElement("input"),note=document.createElement("p");
  n.placeholder=tl("Takma adın","Nickname");n.maxLength=16;n.value=S.nick||"";r.placeholder=tl("Oda adı","Room name");r.maxLength=24;r.value="herkes";m.append(n,r);
  btn(tl("Odaya katıl","Join room"),()=>{S.nick=n.value.trim()||tl("Sürücü","Driver");save();join(S.nick,r.value.trim()||"herkes",note)},true);m.append(note);
@@ -118,3 +118,47 @@ function dress(m){if(dressed.has(m))return;dressed.add(m);if(!wallNormal){wallNo
  // duvar diplerinde AO ve gürültülü yüzey tonu
  m.onBeforeCompile=sh=>{sh.vertexShader="varying vec3 wp;\n"+sh.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\n wp=(modelMatrix*vec4(transformed,1.)).xyz;");
   sh.fragmentShader="varying vec3 wp;\n"+sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n float gr=fract(sin(dot(floor(wp*7.),vec3(12.9,78.2,37.7)))*43758.5);diffuseColor.rgb*=mix(.45,1.,smoothstep(0.,5.,wp.y))*(.93+.14*gr);")};m.needsUpdate=true}
+// --- Sonsuz yol: parçalar rastgele üretilir; aynı odadakiler aynı yolu görür ---
+let END=false,roomName="",seed=1,pts=[],road=null,endMat=null;const chunks=new Map(),HALF=11,STEPL=8,LEN=32;
+const mapNow=()=>END?"endless":CITY?"city":"track";
+const rng=n=>{let a=(seed^Math.imul(n+7,2654435761))>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+function grow(n){while(pts.length<=(n+1)*LEN){const i=pts.length,p=pts[i-1];if(!p){pts.push({x:0,z:0,h:0,c:0});continue}
+ const r=rng(Math.floor(i/14)+9000),c=(r()<.3?0:(r()-.5)*.09)-p.h*.012,h=cl(p.h+c,-1.2,1.2);pts.push({x:p.x+Math.sin(h)*STEPL,z:p.z+Math.cos(h)*STEPL,h,c})}}
+// bölge: zemin rengi ve nesne türü; art arda aynı bölge gelmez
+const ZONES=[[0x24262b,"city"],[0x2f4a24,"forest"],[0xa8824e,"desert"],[0xcfd8e0,"snow"],[0x55504a,"rock"],[0x4c6b2c,"meadow"]];
+const zone=k=>{const g=Math.floor(k/3);let z=0;for(let i=0;i<=g;i++)z=(z+1+Math.floor(rng(i+500)()*5))%6;return ZONES[z]};
+const G={},geo=(k,f)=>G[k]||(G[k]=f());
+const MATS={},mat=c=>MATS[c]||(MATS[c]=new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear().lerp(new T.Color(c),.35),roughness:.9,side:T.DoubleSide}));
+function strip(k,a,b,y,m){const p=[],uv=[],ix=[];for(let j=0;j<=LEN;j++){const q=pts[k*LEN+j],nx=Math.cos(q.h),nz=-Math.sin(q.h);p.push(q.x+nx*a,y,q.z+nz*a,q.x+nx*b,y,q.z+nz*b);uv.push(0,j/2,1,j/2);
+  if(j<LEN){const i=j*2;ix.push(i,i+1,i+2,i+1,i+3,i+2)}}
+ const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const o=new T.Mesh(g,m);o.receiveShadow=true;o.userData.own=1;return o}
+function prop(grp,type,r,x,z){const add=(g,c,sx,sy,sz,y)=>{const o=new T.Mesh(g,mat(c));o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.rotation.y=r()*6.3;o.castShadow=o.receiveShadow=true;grp.add(o)},
+ pick=a=>a[Math.floor(r()*a.length)],box=geo("b",()=>new T.BoxGeometry(1,1,1)),cone=geo("c",()=>new T.ConeGeometry(1,1,7)),cyl=geo("y",()=>new T.CylinderGeometry(1,1,1,7)),ball=geo("s",()=>new T.IcosahedronGeometry(1,0)),s=.6+r();
+ if(type=="city"){const h=8+r()*34,w=7+r()*7,c=pick([0x8a5a44,0x9a8f7d,0x4d5b6e,0xb0754f,0x6d6a72,0x7c4a4a,0x5f7a70]);add(box,c,w,h,w,h/2);add(box,0x2b2d33,w*.7,1+r()*3,w*.7,h+1);for(let f=3;f<h-2;f+=4)add(box,pick([0xffd98a,0x8fb4d9,0x20242c]),w+.15,1.3,w+.15,f)}
+ else if(type=="forest"||type=="snow"){add(cyl,0x5b3d28,.35*s,3*s,.35*s,1.5*s);add(cone,type=="snow"?pick([0xe8eef2,0x9fb8a8]):pick([0x1f5a2a,0x2f6b2c,0x3d7a35]),2.4*s,6*s,2.4*s,5*s)}
+ else if(type=="desert"){if(r()<.5){add(cyl,0x3f7a3a,.45*s,5*s,.45*s,2.5*s);const h=(2+r())*s,d=r()<.5?-1:1,arm=(w,h2,dx,y)=>{add(box,0x3f7a3a,w,h2,.5*s,y);const o=grp.children[grp.children.length-1];o.position.x+=dx;o.rotation.y=0};arm(1.4*s,.5*s,d*.9*s,h);arm(.55*s,1.8*s,d*1.6*s,h+.9*s)}else add(ball,pick([0xb06a3c,0xc48a55]),2*s,1.4*s,2*s,s)}
+ else if(type=="rock"){const h=2+r()*r()*22;add(cone,pick([0x6b625a,0x7d7268,0x57514c]),h*.7,h,h*.7,h/2)}
+ else{if(r()<.3){add(box,pick([0xd9c7a5,0xa34a3a,0xe8e2d0]),6,4,5,2);add(cone,0x6b2f28,5,3,5,5.5)}else{add(cyl,0x5b3d28,.3*s,3*s,.3*s,1.5*s);add(ball,pick([0x4f8a2e,0x6b9a30,0xc77b2a]),2.2*s,2.4*s,2.2*s,4*s)}}}
+function build(k){grow(k+1);const g=new T.Group(),r=rng(k),[col,type]=zone(k);
+ g.add(strip(k,-90,90,-.06,mat(col)),strip(k,-HALF,HALF,.02,endMat),strip(k,-HALF-.6,-HALF,.35,mat(0xc9c4ba)),strip(k,HALF,HALF+.6,.35,mat(0xc9c4ba)));
+ for(let j=1;j<LEN;j+=type=="city"?3:2)for(const side of[-1,1]){const q=pts[k*LEN+j],d=side*(HALF+(type=="city"?10:5)+r()*(type=="city"?5:28));prop(g,type,r,q.x+Math.cos(q.h)*d,q.z-Math.sin(q.h)*d)}
+ road.add(g);chunks.set(k,g)}
+const drop_=k=>{const g=chunks.get(k);road.remove(g);g.children.forEach(o=>o.userData.own&&o.geometry.dispose());chunks.delete(k)};
+function nearest(c){let i=c.idx||0;const d=j=>(pts[j].x-c.x)**2+(pts[j].z-c.z)**2;grow(Math.floor(i/LEN)+1);while(i+1<pts.length&&d(i+1)<d(i))i++;while(i>0&&d(i-1)<d(i))i--;return c.idx=i}
+function stream(c){const k=Math.floor(nearest(c)/LEN);for(const n of[...chunks.keys()])if(n<k-2||n>k+5)drop_(n);for(let n=Math.max(0,k-2);n<=k+5;n++)if(!chunks.has(n)){build(n);if(n>k+1)break}}
+function initRoad(){if(!endMat){const t=tex(256,256,g=>{noise(g,256,256,"#111215",5000);g.fillStyle="#ddd";g.fillRect(8,0,4,256);g.fillRect(244,0,4,256);g.fillStyle="#ffc62e";g.fillRect(126,0,5,130)});t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;
+  const n=bumps(.5,1);n.wrapS=n.wrapT=T.RepeatWrapping;endMat=new T.MeshStandardMaterial({map:t,normalMap:n,roughness:.85,side:T.DoubleSide})}
+ if(road){[...chunks.keys()].forEach(drop_);scene.remove(road)}road=new T.Group();scene.add(road);pts=[];
+ seed=online?[...roomName].reduce((a,ch)=>Math.imul(a,31)+ch.charCodeAt(0)|0,7):Math.random()*1e9|0;for(let n=0;n<4;n++)build(n)}
+function toRoad(c,i){const q=pts[i],o=((myId%5)-2)*3;Object.assign(c,{x:q.x+Math.cos(q.h)*o,z:q.z-Math.sin(q.h)*o,h:q.h,y:0,vx:0,vz:0,idx:i});draw(c)}
+const startE=start;start=()=>{END=false;if(road)road.visible=false;startE();if(S.map!="endless"||S.mode!="free")return;
+ world(true);if(city)city.visible=false;traffic.forEach(c=>c.g.visible=false);initRoad();END=true;toRoad(me,3);cp.set(me.x,5,me.z-9)};
+const driveE=drive;drive=(c,dt,...a)=>{if(!END)return driveE(c,dt,...a);const i=c.idx;drive0(c,dt,...a);c.idx=i;stream(c);
+ const q=pts[c.idx],nx=Math.cos(q.h),nz=-Math.sin(q.h),off=(c.x-q.x)*nx+(c.z-q.z)*nz,lim=HALF-1.3;
+ if(Math.abs(off)>lim){const s=Math.sign(off),v=(c.vx*nx+c.vz*nz)*s;c.x-=nx*(off-s*lim);c.z-=nz*(off-s*lim);if(v>0){hit(c,v);c.vx-=nx*s*v*1.2;c.vz-=nz*s*v*1.2}}c.y=0;draw(c)};
+const cameraE=camera;camera=dt=>{if(!END)return cameraE(dt);CITY=false;const i=me.idx;camera0(dt);me.idx=i;CITY=true};
+const resetE=reset;reset=c=>END?toRoad(c,nearest(c)):resetE(c);
+const mainE=main;main=()=>{END=false;if(road)road.visible=false;mainE()};
+const hudE=hud;hud=()=>{hudE();if(!END)return;mc.clearRect(0,0,180,180);mc.strokeStyle="#fff";mc.lineWidth=4;mc.beginPath();
+ const m=p=>[90-(p.x-me.x)*.22,130+(p.z-me.z)*-.22];for(let i=Math.max(0,me.idx-20);i<Math.min(pts.length,me.idx+70);i++)mc.lineTo(...m(pts[i]));mc.stroke();
+ mc.fillStyle="#ff5a1f";mc.beginPath();mc.arc(90,130,6,0,7);mc.fill();$("info").textContent+=`\n${(me.idx*STEPL/1000).toFixed(1)} km`};
