@@ -3,30 +3,4 @@ M02 GT Race Car (Mint) | Mint | CC0 1.0 https://creativecommons.org/publicdomain
 M03 JDM Tuner Sports Car (Mint) | Mint | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ | https://mint.gg/free-3d-models/jdm-tuner-sports-car | changes: renamed to M03.glb; file content unchanged | verified: True
 M04 Formula Race Car (Mint) | Mint | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ | https://mint.gg/free-3d-models/formula-race-car | changes: renamed to M04.glb; file content unchanged | verified: True
 M05 Electric Hypercar (Mint) | Mint | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ | https://mint.gg/free-3d-models/electric-hypercar | changes: renamed to M05.glb; file content unchanged | verified: True
-101 Ferrari F40 1987 | Ddiaz Design | CC BY 4.0 | textures resized to 512px, mesh simplified
-102 Mazda RX-7 1993 | Ddiaz Design | CC BY-NC-SA 4.0 | textures resized to 512px, mesh simplified
-103 Nissan Skyline R34 GT-R | Ddiaz Design | CC BY-NC-SA 4.0 | textures resized to 512px, mesh simplified
-104 Porsche 992 GT3 R | Dave Love SketchFab | CC BY 4.0 | textures resized to 512px, mesh simplified
-105 Porsche 911 Turbo 1975 | Lionsharp Studios | CC BY 4.0 | textures resized to 512px, mesh simplified
-106 Lancia Delta HF Integrale | TARANTULA | CC BY 4.0 | textures resized to 512px, mesh simplified
-107 Honda NSX 1990 | Lexyc16 | CC BY 4.0 | textures resized to 512px, mesh simplified
-108 Mercedes-Benz 300 SL Gullwing | Lexyc16 | CC BY 4.0 | textures resized to 512px, mesh simplified
-109 Mercedes-Benz G63 AMG | pranav27 | CC BY 4.0 | textures resized to 512px, mesh simplified
-110 Toyota AE86 Trueno | Martin Trafas | CC BY 4.0 | textures resized to 512px, mesh simplified
-111 Lamborghini Countach LPI 800-4 | Lexyc16 | CC-BY-NC-4.0 | https://sketchfab.com/3d-models/2021-lamborghini-countach-lpi-800-4-d76b94884432422b966d1a7f8815afb5 | textures resized to 512px, mesh simplified
-112 Porsche 918 Spyder | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2026-porsche-918-spyder-asphalt-edition-af0c8754a78f48729e3ca5a4adc0c7ae | textures resized to 512px, mesh simplified
-113 Mercedes-Benz C63 AMG DTM | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2014-mercedes-benz-c-63-amg-dtm-9657f0b80ad34a319d30a8fe085eef4f | textures resized to 512px, mesh simplified
-114 Mercedes-AMG GT3 | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2020-mercedes-benz-amg-gt3-758daf8084624e8faefa509e845607bd | textures resized to 512px, mesh simplified
-115 Mercedes-AMG GT Black Series | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2021-mercedes-benz-amg-gt-black-series-df992f65277e4865a2531408a6f7c096 | textures resized to 512px, mesh simplified
-116 Lotus Exige Cup 380 | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2017-lotus-exige-cup-380-c8229ccea0594fa581cc4d18de3493d8 | textures resized to 512px, mesh simplified
-117 Lotus Evija | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2024-lotus-evija-a716a71fba0e4708933481d2795e5999 | textures resized to 512px, mesh simplified
-118 BMW 330i xDrive | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2025-bmw-330i-xdrive-a587961a125340738ca1c6ba53c57cd8 | textures resized to 512px, mesh simplified
-119 Raesr Aglaia | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2025-raesr-aglaia-8d9b9778328540dbba084e1930aa7cd4 | textures resized to 512px, mesh simplified
-120 Aston Martin Vantage GTE | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2020-aston-martin-vantage-gte-76701626966347b5ac768fafe7d2602b | textures resized to 512px, mesh simplified
-121 Aston Martin Vantage AMR Pro | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2017-aston-martin-vantage-amr-pro-4ed735fe55da47998d691080f3cb73de | textures resized to 512px, mesh simplified
-122 Audi A3 Pegasus Rally | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2025-audi-a3-sportback-pegasus-3-rally-car-c011c3de96d0439eafc27351db386dbb | textures resized to 512px, mesh simplified
-123 Audi Quattro S1 | OUTPISTON | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/1986-audi-quattro-s1-2-hb-audi-team-sport-dad631d4a4674953beb03640dbc448cd | textures resized to 512px, mesh simplified
-124 Audi 90 Quattro IMSA GTO | Dave Love SketchFab | CC-BY-4.0 | https://sketchfab.com/3d-models/1989-audi-90-quattro-imsa-gto-e8d6b6f9c47a4ee6a0e9a9c5b547d563 | textures resized to 512px, mesh simplified
-125 Audi R8 V10 LBWorks | Ddiaz Design | CC-BY-NC-SA-4.0 | https://sketchfab.com/3d-models/2014-audi-r8-v10-plus-lbworks-body-kit-f5ca5dfeec994824a124444868591f1b | textures resized to 512px, mesh simplified
-126 Audi R26 | Dave Love SketchFab | CC-BY-4.0 | https://sketchfab.com/3d-models/2026-audi-r26-32bf228264b047669b100b0f1b8769ac | textures resized to 512px, mesh simplified
 127 Cyberpunk Car | 4d_Bob | CC-BY-4.0 | https://sketchfab.com/3d-models/cyberpunk-car-b4301ff99d214d16a7a43708a5866bf0 | textures resized to 512px, mesh simplified

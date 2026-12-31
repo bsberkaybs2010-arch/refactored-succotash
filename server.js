@@ -3,7 +3,7 @@ const TYPES={".html":"text/html; charset=utf-8",".js":"text/javascript",".json":
 const server=http.createServer((q,s)=>{let p;try{p=decodeURIComponent(q.url.split("?")[0])}catch{p=""}
  if(p=="/")p="/index.html";
  // yalnız oyun dosyaları dışarıya açık
- if(!/^\/(index\.html|online\.js|assets\/[\w\-./]+)$/.test(p)||p.includes("..")){s.writeHead(404);return s.end()}
+ if(!/^\/(index\.html|online\.js|ads\.js|assets\/[\w\-./]+)$/.test(p)||p.includes("..")){s.writeHead(404);return s.end()}
  const f=path.join(__dirname,p);fs.stat(f,(e,st)=>{if(e||!st.isFile()){s.writeHead(404);return s.end()}
   s.writeHead(200,{"Content-Type":TYPES[path.extname(f)]||"application/octet-stream","Content-Length":st.size,"Cache-Control":p.startsWith("/assets/")?"max-age=86400":"no-cache"});fs.createReadStream(f).pipe(s)})});
 const rooms=new Map();let next=1;
